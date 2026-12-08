@@ -172,9 +172,18 @@ class CraftImgixPicture extends Plugin
                     __METHOD__
                 );
 
-                if ($event->asset->kind === 'image') {
-                    $event->url = CraftImgixPicture::$plugin->imgix->transformImage($event->asset, ['width' => $event->width, 'height' => $event->height], CraftImgixPicture::getInstance()->settings->options)->getUrl();
+                if ($event->asset->kind !== 'image') {
+                    return;
                 }
+
+                // Assets without a volume (temporary uploads) or in a volume without an
+                // Imgix domain can't be served by Imgix: leave the URL to Craft.
+                $volume = $event->asset->volumeId ? $event->asset->getVolume() : null;
+                if ($volume === null || !array_key_exists($volume->handle, CraftImgixPicture::getInstance()->settings->domains)) {
+                    return;
+                }
+
+                $event->url = CraftImgixPicture::$plugin->imgix->transformImage($event->asset, ['width' => $event->width, 'height' => $event->height], CraftImgixPicture::getInstance()->settings->options)->getUrl();
             }
         );
 
