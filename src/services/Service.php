@@ -57,12 +57,27 @@ class Service extends Component
         return $this->styles[$key];
     }
 
+    /**
+     * Whether Imgix can serve the asset: it must live in a volume that has an Imgix domain
+     * configured. Assets without a volume (temporary uploads, e.g. in drafts) can't be.
+     */
+    public function canServeAsset(Asset $asset): bool
+    {
+        if (!$asset->volumeId) {
+            return false;
+        }
+
+        $volume = $asset->getVolume();
+
+        return array_key_exists($volume->handle, CraftImgixPicture::getInstance()->getSettings()->domains);
+    }
+
     /*
      * @return mixed
      */
     public function getArray(Asset $asset = null, $key = 'default', array $options = [])
     {
-        if (!$asset) {
+        if (!$asset || !$this->canServeAsset($asset)) {
             return null;
         }
 
@@ -191,7 +206,7 @@ class Service extends Component
      */
     public function getTag(Asset $asset = null, $key = 'default', array $options = [])
     {
-        if (!$asset) {
+        if (!$asset || !$this->canServeAsset($asset)) {
             return null;
         }
 
@@ -251,7 +266,7 @@ class Service extends Component
 
     public function getPreload(Asset $asset = null, $key = 'default', array $options = [])
     {
-        if (!$asset) {
+        if (!$asset || !$this->canServeAsset($asset)) {
             return null;
         }
 

@@ -176,10 +176,8 @@ class CraftImgixPicture extends Plugin
                     return;
                 }
 
-                // Assets without a volume (temporary uploads) or in a volume without an
-                // Imgix domain can't be served by Imgix: leave the URL to Craft.
-                $volume = $event->asset->volumeId ? $event->asset->getVolume() : null;
-                if ($volume === null || !array_key_exists($volume->handle, CraftImgixPicture::getInstance()->settings->domains)) {
+                // Imgix can't serve assets without a volume or Imgix domain: leave the URL to Craft.
+                if (!CraftImgixPicture::$plugin->service->canServeAsset($event->asset)) {
                     return;
                 }
 

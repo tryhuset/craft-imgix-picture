@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 3.0.7 - 2026-12-08
+### Fixed
+- Live preview and templates no longer crash when `getTag()`, `getArray()` or `getPreload()` get an image asset without a volume (temporary upload in a draft) or in a volume without an Imgix domain. They now return `null`.
+
 ## 3.0.6 - 2026-12-08
 ### Fixed
 - The control panel no longer crashes (`UrlBuilder must be passed a string domain`) when an image asset has no volume (temporary upload, e.g. in a draft) or sits in a volume without an Imgix domain. Craft's own thumbnail is used instead.
